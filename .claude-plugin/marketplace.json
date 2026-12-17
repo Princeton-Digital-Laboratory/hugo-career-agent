@@ -1,0 +1,18 @@
+{
+  "name": "hugo-career-agent",
+  "owner": {
+    "name": "Princeton Digital Laboratory"
+  },
+  "metadata": {
+    "description": "Marketplace for Hugo, the career advisor agentic assistant of the Princeton Digital Laboratory. Separate from the shared PDL marketplace while access is restricted."
+  },
+  "plugins": [
+    {
+      "name": "hugo-career-agent",
+      "source": "./",
+      "description": "Hugo: a career advisor for one person. Iteration 1 covers job applications: fit assessment, gap questions, a tailored resume in your own layout, a cover letter in your own voice, and interview preparation with a two-page sheet and a spoken mock interview. Private to each user.",
+      "license": "MIT",
+      "category": "productivity"
+    }
+  ]
+}

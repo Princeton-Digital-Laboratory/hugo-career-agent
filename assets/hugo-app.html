@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hugo</title>
+<meta name="claude:search" content="A private job search workspace with two views: a job board listing every application by status, with notes and status changes, and a Prep book with a two-page interview sheet per interview, practice checkboxes, a timer, a spoken mock interview and a button that saves the sheet as a PDF. Each person sees only their own data. White page, dark ink and a deep teal accent, like a well-set bulletin.">
+<meta name="hugo-app" content="schema=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e9eef0);--soft:light-dark(#555b63,#a8b3b8);--teal:light-dark(#0b5d63,#5cc3c9);--rule:light-dark(#d9dde1,#24343a);--panel:light-dark(#f4f7f7,#13201f);--warn:light-dark(#9a3412,#fb923c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button,select{background:var(--bg);border:1px solid var(--teal);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button.pri{background:var(--teal);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.muted{color:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid var(--rule);padding:28px 0 0}
+header h1{font-size:clamp(32px,5vw,48px)}
+#who{margin:6px 0 18px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:10px 16px;border-radius:6px 6px 0 0;color:var(--soft);text-decoration:none;font-weight:500;border:1px solid transparent;border-bottom:0}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--rule);background:var(--bg);margin-bottom:-1px}
+#notice{margin:18px 0 0;padding:14px 16px;border-left:4px solid var(--teal);background:var(--panel)}
+</style>
+<header><div class="wrap">
+<h1>Your job search</h1>
+<p id="who" class="muted">Hugo keeps this page up to date as you work with it in chat.</p>
+<nav><a href="#board" id="tab-board">Job board</a><a href="#prep" id="tab-prep">Prep book</a></nav>
+</div></header>
+<div class="wrap"><p id="notice">Loading your data…</p></div>
+
+<style>
+#board{padding-top:24px;padding-bottom:40px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.filters button[aria-pressed=true]{background:var(--teal);color:var(--bg)}
+.counts{display:flex;gap:2px;height:36px;margin:0 0 6px;border-radius:4px;overflow:hidden}
+.counts i{display:block;height:100%;background:var(--teal)}
+.counts i:nth-child(2n){opacity:.7}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft);margin-bottom:22px}
+.legend b{color:var(--ink);font-weight:600}
+.lanes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.lane h2{font-size:22px;border-bottom:2px solid var(--teal);padding-bottom:6px;margin-bottom:10px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.card h3{font-size:19px}
+.card .role{margin:2px 0 6px;font-weight:500}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tag{font-size:13px;padding:2px 8px;border-radius:999px;border:1px solid var(--rule);color:var(--soft)}
+.tag.v{border-color:var(--teal);color:var(--teal)}
+.card label{display:block;font-size:14px;color:var(--soft);margin-top:8px}
+.card select{width:100%}
+.card textarea{width:100%;min-height:64px;border:1px solid var(--rule);border-radius:6px;padding:8px;background:var(--bg);resize:vertical}
+.card a{color:var(--teal)}.card p:empty{display:none}.card p{margin:4px 0}
+.empty{padding:28px;border:1px dashed var(--rule);border-radius:8px;color:var(--soft)}
+</style>
+<main class="wrap" id="board" hidden>
+<div class="filters" role="group" aria-label="Show"><button type="button" data-f="play" aria-pressed="true">In play</button><button type="button" data-f="closed" aria-pressed="false">Closed</button><button type="button" data-f="all" aria-pressed="false">All</button><span id="bcount" class="muted"></span></div>
+<div class="counts" id="counts" aria-hidden="true"></div>
+<div class="legend" id="legend"></div>
+<div class="lanes" id="lanes"></div>
+</main>
+
+<style>
+#prep{padding-top:24px;padding-bottom:40px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.pick select{max-width:100%}
+#pmeta{margin:0 0 14px}
+.bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;max-width:720px}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+#clock{font-size:clamp(28px,4vw,40px);font-family:"Libre Caslon Text",Georgia,serif;font-variant-numeric:tabular-nums;min-width:4.2ch}
+#clock.over{color:var(--warn)}
+#pstat{min-height:1.5em;color:var(--warn)}
+.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:800px){.sheet{grid-template-columns:minmax(0,1fr)}}
+.sheet section{background:var(--panel);border-radius:8px;padding:16px 18px}
+.sheet .wide{grid-column:1/-1}
+.sheet h2{font-size:22px;color:var(--teal);margin-bottom:8px}
+.pagehead{grid-column:1/-1;font-size:14px;color:var(--soft);border-top:1px solid var(--rule);padding-top:10px;margin-top:6px}
+.sheet label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--rule);cursor:pointer}
+.sheet label:first-of-type{border-top:0}
+.sheet input[type=checkbox]{appearance:none;flex:none;width:22px;height:22px;margin:2px 0 0;border:2px solid var(--teal);border-radius:5px;display:grid;place-content:center;cursor:pointer}
+.sheet input:checked{background:var(--teal)}
+.sheet input:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.sheet input:checked+span{opacity:.7}
+.ex{display:block;color:var(--soft);font-size:15px;margin-top:2px}
+.sheet p{margin:0 0 8px}
+.nums{width:100%;border-collapse:collapse;font-size:15px}
+.nums td{border-top:1px solid var(--rule);padding:6px 8px 6px 0;vertical-align:top}
+.nums td:first-child{font-weight:600;width:38%}
+.nums tr.g td{border-top:0;padding-top:12px;color:var(--teal);font-weight:600}
+#mock{margin-top:22px;background:var(--panel);border-radius:8px;padding:16px 18px}
+#mock h2{font-size:22px;color:var(--teal)}
+#mlog{max-height:340px;overflow:auto;margin:8px 0 10px}
+#mlog p{margin:0;padding:8px 0;border-top:1px solid var(--rule);white-space:pre-wrap}
+#mlog p:first-child{border-top:0}
+#mlog b{color:var(--teal)}
+#mtext{width:100%;min-height:84px;border:1px solid var(--rule);border-radius:6px;padding:10px;background:var(--bg)}
+#mstat{color:var(--soft);min-height:1.5em}
+#mdebrief{white-space:pre-wrap;margin-top:12px}
+#mdebrief:empty{display:none}
+button.on{background:var(--teal);color:var(--bg)}
+details{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+.deb{white-space:pre-wrap;margin:10px 0 0;padding:12px;background:var(--panel);border-radius:8px}
+</style>
+<main class="wrap" id="prep" hidden>
+<div class="pick"><label for="pos">Interview</label><select id="pos"></select></div>
+<p id="pmeta" class="muted"></p>
+<div id="pbody">
+<div class="bar"><i id="fill"></i></div>
+<div class="row"><span id="pcount" class="muted"></span><span id="clock">45:00</span><button id="tgo" type="button">Start</button><button id="treset" type="button">Reset</button></div>
+<div class="row"><button id="mstart" type="button" class="pri">Mock interview</button><button id="print" type="button">Print (PDF, 2 pages)</button><span id="mnote" class="muted"></span></div>
+<p id="pstat" role="status"></p>
+<div id="mock" hidden>
+<h2>Mock interview</h2>
+<div id="mlog" aria-live="polite"></div>
+<textarea id="mtext" placeholder="Your answer appears here as you speak. You can also type or correct it."></textarea>
+<div class="row"><button id="mans" type="button">Answer</button><button id="msend" type="button">Done answering</button><button id="mend" type="button">End and debrief</button><label for="mvoice">Voice</label><select id="mvoice"><option value="glassy">Glassy</option><option value="airy">Airy</option><option value="buttery">Buttery</option><option value="rounded">Rounded</option></select></div>
+<p id="mstat"></p>
+<div id="mdebrief"></div>
+<div class="row"><button id="msave" type="button" hidden>Save this debrief to the Prep book</button></div>
+</div>
+<div class="sheet" id="sheet"></div>
+<div id="debs"></div>
+</div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--rule);padding:18px 0 32px;font-size:14px}
+</style>
+<footer><div class="wrap muted">Private to you: what this page shows is stored under your own account and nobody else can read it, even if they open this page. Hugo fills it in from your chats; you can change status and notes here.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const STATUSES=[['assessed','Assessed'],['applied','Applied'],['interview','Interview'],['offer','Offer'],['rejected','Rejected'],['withdrawn','Withdrawn'],['closed','Closed']];
+const CLOSED=new Set(['rejected','withdrawn','closed']);
+const LABEL=Object.fromEntries(STATUSES);
+const S={db:null,uid:null,main:null,template:null,apps:new Map(),prep:new Map(),filter:'play',cur:null,ready:false};
+const notice=t=>{const n=$('notice');n.hidden=!t;n.textContent=t||''};
+
+/* ---------- routing ---------- */
+const route=()=>{
+  const v=location.hash==='#prep'?'prep':'board';
+  $('board').hidden=v!=='board';$('prep').hidden=v!=='prep';
+  $('tab-board').toggleAttribute('aria-current',v==='board');$('tab-prep').toggleAttribute('aria-current',v==='prep');
+  if(v==='board')$('tab-board').setAttribute('aria-current','page');else $('tab-prep').setAttribute('aria-current','page');
+};
+addEventListener('hashchange',route);route();
+
+/* ---------- board ---------- */
+document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{
+  S.filter=b.dataset.f;document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBoard();
+}));
+const appsShown=()=>[...S.apps.values()].filter(a=>S.filter==='all'||(S.filter==='closed'?CLOSED.has(a.status):!CLOSED.has(a.status)));
+const renderBoard=()=>{
+  const all=[...S.apps.values()],shown=appsShown();
+  $('bcount').textContent=all.length?shown.length+' of '+all.length+' applications':'';
+  const byS=STATUSES.map(([k,l])=>[k,l,all.filter(a=>a.status===k).length]).filter(x=>x[2]);
+  $('counts').innerHTML=byS.map(([k,l,n])=>`<i style="flex:${n}" title="${esc(l)}: ${n}"></i>`).join('');
+  $('legend').innerHTML=byS.map(([k,l,n])=>`<span>${esc(l)} <b>${n}</b></span>`).join('');
+  const lanes=$('lanes');
+  if(!all.length){lanes.innerHTML='<p class="empty">No applications yet. Paste a job description into a chat with Hugo and it will appear here.</p>';return}
+  if(!shown.length){lanes.innerHTML='<p class="empty">Nothing here with this filter.</p>';return}
+  const focused=document.activeElement&&document.activeElement.closest('.card')?document.activeElement.id:null;
+  if(focused)return; /* never rebuild under a field being edited */
+  lanes.innerHTML=STATUSES.filter(([k])=>shown.some(a=>a.status===k)).map(([k,l])=>`<section class="lane"><h2>${esc(l)}</h2>${shown.filter(a=>a.status===k).sort((a,b)=>String(b.updated_at||b.added||'').localeCompare(String(a.updated_at||a.added||''))).map(card).join('')}</section>`).join('');
+  lanes.querySelectorAll('select[data-id]').forEach(s=>s.addEventListener('change',()=>setStatus(s.dataset.id,s.value,s)));
+  lanes.querySelectorAll('textarea[data-id]').forEach(t=>t.addEventListener('change',()=>saveNotes(t.dataset.id,t.value,t)));
+};
+const card=a=>{
+  const v=a.assessment&&a.assessment.verdict?String(a.assessment.verdict).split(/[.:,]/)[0]:'';
+  const id=esc(a.id);
+  return `<article class="card"><h3>${esc(a.company)}</h3><p class="role">${esc(a.role)}</p>
+<div class="tags">${a.added?`<span class="tag">Added ${esc(a.added)}</span>`:''}${v?`<span class="tag v">${esc(v)}</span>`:''}${a.imported?'<span class="tag">Imported</span>':''}${a.location?`<span class="tag">${esc(a.location)}</span>`:''}</div>
+<p>${[a.url&&/^https:\/\//.test(a.url)?`<a href="${esc(a.url)}">Job posting</a>`:'',S.prep.has(a.id)&&!CLOSED.has(a.status)?`<a href="#prep" data-go="${id}">Open in Prep book</a>`:''].filter(Boolean).join(' · ')}</p>
+<label for="st-${id}">Status</label><select id="st-${id}" data-id="${id}">${STATUSES.map(([k,l])=>`<option value="${k}"${k===a.status?' selected':''}>${esc(l)}</option>`).join('')}</select>
+<label for="nt-${id}">Notes</label><textarea id="nt-${id}" data-id="${id}">${esc(a.notes||'')}</textarea></article>`;
+};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){S.cur=g.dataset.go;renderPrepPicker()}});
+const appRef=id=>S.db.collection(`data/users/${S.uid}/lists/applications`).doc(id);
+const setStatus=async(id,st,el)=>{
+  const a=S.apps.get(id);if(!a||a.status===st)return;
+  const hist=Array.isArray(a.history)?a.history.slice():[];hist.push({at:today(),status:st});
+  el.disabled=true;
+  try{await appRef(id).update({status:st,history:hist,updated_at:today()})}
+  catch(e){el.value=a.status;notice('Could not save the status change ('+(e&&e.code||'error')+').')}
+  el.disabled=false;
+};
+const saveNotes=async(id,txt,el)=>{
+  const a=S.apps.get(id);if(!a||(a.notes||'')===txt)return;
+  try{await appRef(id).update({notes:txt,updated_at:today()})}catch(e){notice('Could not save your notes ('+(e&&e.code||'error')+'). They are still in the box.')}
+};
+
+/* ---------- prep book ---------- */
+const prepList=()=>[...S.prep.values()].filter(p=>{const a=S.apps.get(p.app_id||p.id);return a&&(a.status==='interview'||a.status==='offer')});
+const renderPrepPicker=()=>{
+  const list=prepList(),sel=$('pos');
+  if(!list.length){sel.innerHTML='';$('pmeta').textContent='No interviews in play. When an application reaches interview, ask Hugo to prepare you and its section appears here.';$('pbody').hidden=true;return}
+  $('pbody').hidden=false;
+  if(!S.cur||!list.some(p=>p.id===S.cur)){let k=null;try{k=localStorage.getItem('hugo-prep')}catch(e){}S.cur=list.some(p=>p.id===k)?k:list[0].id}
+  sel.innerHTML=list.map(p=>`<option value="${esc(p.id)}"${p.id===S.cur?' selected':''}>${esc(p.title||p.id)}</option>`).join('');
+  renderPrep();
+};
+$('pos').addEventListener('change',()=>{S.cur=$('pos').value;try{localStorage.setItem('hugo-prep',S.cur)}catch(e){}stopMock();renderPrep();resetClock()});
+const item=(id,title,text,checked)=>`<label><input type="checkbox" data-t="${esc(id)}"${checked?' checked':''}><span><b>${rich(title)}</b>${(Array.isArray(text)?text:[text]).filter(Boolean).map(t=>`<span class="ex">${rich(t)}</span>`).join('')}</span></label>`;
+let lastPrepKey='';
+const renderPrep=()=>{
+  const p=S.prep.get(S.cur);if(!p)return;
+  const iv=p.interview||{},w=(iv.with||[]).map(x=>[x.name,x.role].filter(Boolean).join(', ')).filter(Boolean).join(' · ');
+  $('pmeta').innerHTML=[p.title,iv.round,iv.when,iv.format,w].filter(Boolean).map(esc).join(' · ');
+  const t=p.ticks||{};
+  const key=JSON.stringify([p.id,p.updated_at,p.pitch,p.strengths,p.weak,p.use_cases,p.questions,p.quant,p.footer]);
+  if(key!==lastPrepKey){
+    lastPrepKey=key;
+    const L=(k,arr)=>(arr||[]).map((x,i)=>item(k+i,x.title,x.text,t[k+i])).join('');
+    const q=p.quant||{};
+    let nums='',g=null;(q.numbers||[]).forEach(n=>{if(n.group&&n.group!==g){g=n.group;nums+=`<tr class="g"><td colspan="2">${esc(g)}</td></tr>`}nums+=`<tr><td>${rich(n.figure)}</td><td>${rich(n.say)}</td></tr>`});
+    $('sheet').innerHTML=
+      `<div class="pagehead">Page 1 · Interview sheet</div>`+
+      `<section class="wide"><h2>Elevator pitch</h2>${item('pitch','Pitch delivered in under 60 seconds.',p.pitch||[],t.pitch)}</section>`+
+      `<section><h2>Strengths</h2>${L('st',p.strengths)}</section>`+
+      `<section><h2>Weak points</h2>${L('wk',p.weak)}</section>`+
+      `<section class="wide"><h2>Use cases</h2>${L('uc',p.use_cases)}</section>`+
+      `<section class="wide"><h2>Questions to ask</h2>${L('q',p.questions)}</section>`+
+      (p.footer?`<section class="wide"><p>${rich(p.footer)}</p></section>`:'')+
+      `<div class="pagehead">Page 2 · Quantification sheet</div>`+
+      (q.measure?`<section class="wide"><h2>${rich(q.measure.title||'How I would measure it')}</h2><p>${rich(q.measure.text)}</p></section>`:'')+
+      (nums?`<section class="wide"><h2>Number bank</h2><div class="scroll"><table class="nums">${nums}</table></div></section>`:'')+
+      ((q.context||[]).length?`<section><h2>Their context</h2>${q.context.map(c=>`<p>${rich(c)}</p>`).join('')}</section>`:'')+
+      ((q.habits||[]).length?`<section><h2>Habits for the call</h2>${q.habits.map(c=>`<p>${rich(c)}</p>`).join('')}</section>`:'');
+    $('sheet').querySelectorAll('input[data-t]').forEach(b=>b.addEventListener('change',()=>tick(b)));
+    const d=Array.isArray(p.debriefs)?p.debriefs:[],pr=Array.isArray(p.practice)?p.practice:[];
+    $('debs').innerHTML=(d.length?`<details><summary>Debriefs (${d.length})</summary>${d.map(x=>`<div class="deb"><b>${esc([x.round,x.at].filter(Boolean).join(' · '))}</b>\n${esc(x.text)}</div>`).join('')}</details>`:'')+
+      (pr.length?`<details><summary>Practice debriefs (${pr.length})</summary>${pr.map(x=>`<div class="deb"><b>${esc(x.at)}</b>\n${esc(x.text)}</div>`).join('')}</details>`:'');
+  }else{
+    $('sheet').querySelectorAll('input[data-t]').forEach(b=>{if(b!==document.activeElement)b.checked=!!t[b.dataset.t]});
+  }
+  progress();
+  const m=p.mock||{};$('mstart').textContent=m.label||('Mock interview'+(m.who?' with '+m.who:''));
+  $('mstart').hidden=!caps.sample||!m.system;
+  total=(Number(m.minutes)||45)*60000;if(!tick0)show();
+};
+const progress=()=>{const b=[...$('sheet').querySelectorAll('input[data-t]')],n=b.filter(x=>x.checked).length;$('fill').style.width=(b.length?100*n/b.length:0)+'%';$('pcount').textContent=n+' of '+b.length+' points covered'};
+let tickBusy=Promise.resolve();
+const tick=b=>{progress();const id=S.cur,k=b.dataset.t,v=b.checked;tickBusy=tickBusy.then(()=>S.db.collection(`data/users/${S.uid}/lists/prep`).doc(id).update({ticks:{[k]:v}})).catch(()=>{$('pstat').textContent='Ticks could not be saved just now.'})};
+
+/* ---------- timer ---------- */
+let total=45*60000,elapsed=0,start=0,tick0=null;
+const show=()=>{const ms=elapsed+(tick0?Date.now()-start:0),left=total-ms,over=left<0,a=Math.floor(Math.abs(left)/1000)+(over?0:(left%1000?1:0)),t=Math.min(a,5999);
+  $('clock').textContent=(over?'+':'')+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');$('clock').classList.toggle('over',over)};
+const resetClock=()=>{if(tick0){clearInterval(tick0);tick0=null}elapsed=0;$('tgo').textContent='Start';show()};
+$('tgo').addEventListener('click',()=>{if(tick0){elapsed+=Date.now()-start;clearInterval(tick0);tick0=null;$('tgo').textContent='Resume'}else{start=Date.now();tick0=setInterval(show,250);$('tgo').textContent='Pause'}show()});
+$('treset').addEventListener('click',async()=>{resetClock();const p=S.prep.get(S.cur);if(!p)return;const off={};Object.keys(p.ticks||{}).forEach(k=>off[k]=false);$('sheet').querySelectorAll('input[data-t]').forEach(b=>b.checked=false);progress();if(Object.keys(off).length){try{await S.db.collection(`data/users/${S.uid}/lists/prep`).doc(S.cur).update({ticks:off})}catch(e){}}});
+
+/* ---------- PDF ---------- */
+const PDFSAFE=s=>String(s==null?'':s).replace(/\*\*(.+?)\*\*/g,'$1').replace(/[\u2192]/g,'->').replace(/[\u2190]/g,'<-').replace(/[\u2264]/g,'<=').replace(/[\u2265]/g,'>=').replace(/[\u2009\u202f\u00a0]/g,' ').replace(/[^\x00-\xff\u2018\u2019\u201c\u201d\u2013\u2014\u2022\u20ac\u2026]/g,'');
+const buildPdf=p=>{
+  const {jsPDF}=window.jspdf;
+  const size=(S.template&&S.template.spec&&S.template.spec.page&&/a4/i.test(S.template.spec.page.size||''))?'a4':'letter';
+  const doc=new jsPDF({unit:'pt',format:size});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=36,CW=W-2*M;
+  const over=[];let y=M,page=1,clipped=false;
+  const TEAL=[11,93,99],INK=[20,22,26],SOFT=[85,91,99];
+  const fits=h=>{if(y+h>H-M){if(!clipped){over.push(page);clipped=true}return false}return true};
+  const text=(s,{size=8.5,bold=false,color=INK,indent=0,gap=2}={})=>{
+    doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...color);
+    const lines=doc.splitTextToSize(PDFSAFE(s),CW-indent),lh=size*1.22;
+    for(const ln of lines){if(!fits(lh))return;doc.text(ln,M+indent,y+size);y+=lh}y+=gap;
+  };
+  const head=s=>{y+=3;text(s,{size:10.5,bold:true,color:TEAL,gap:1});if(!clipped){doc.setDrawColor(...TEAL);doc.setLineWidth(.6);doc.line(M,y,M+CW,y);y+=4}};
+  const entry=(t,x)=>{text(t,{size:8.5,bold:true,gap:0});(Array.isArray(x)?x:[x]).filter(Boolean).forEach(e=>text(e,{size:8.2,color:SOFT,indent:8,gap:1}));y+=1.5};
+  const name=(S.main&&S.main.name)||'';const iv=p.interview||{};
+  const title=(sub)=>{text([name,sub].filter(Boolean).join(' · '),{size:15,bold:true,gap:1});text([p.title,iv.round,iv.when,iv.format].filter(Boolean).join(' · '),{size:8.5,color:SOFT,gap:4})};
+  title('Interview sheet');
+  head('Elevator pitch');(p.pitch||[]).forEach(s=>text(s,{size:8.5,gap:2}));
+  head('Strengths');(p.strengths||[]).forEach(x=>entry(x.title,x.text));
+  head('Weak points');(p.weak||[]).forEach(x=>entry(x.title,x.text));
+  head('Use cases');(p.use_cases||[]).forEach(x=>entry(x.title,x.text));
+  head('Questions to ask');(p.questions||[]).forEach(x=>entry(x.title,x.text));
+  if(p.footer){y+=3;text(p.footer,{size:8,color:SOFT})}
+  doc.addPage();page=2;y=M;clipped=false;
+  const q=p.quant||{};
+  title('Quantification sheet');
+  if(q.measure){head(q.measure.title||'How I would measure it');text(q.measure.text,{size:8.5})}
+  if((q.numbers||[]).length){head('Number bank');let g=null;q.numbers.forEach(n=>{if(n.group&&n.group!==g){g=n.group;y+=2;text(g,{size:8.5,bold:true,color:TEAL,gap:0})}entry(n.figure,n.say)})}
+  if((q.context||[]).length){head('Their context');q.context.forEach(c=>text('• '+c,{size:8.3}))}
+  if((q.habits||[]).length){head('Habits for the call');q.habits.forEach(c=>text('• '+c,{size:8.3}))}
+  return {doc,over};
+};
+let pendingPdf=null;
+$('print').addEventListener('click',async()=>{
+  const p=S.prep.get(S.cur);if(!p)return;
+  if(!window.jspdf){$('pstat').textContent='The PDF tool did not load. Check your connection and reload the page.';return}
+  if(!caps.downloads){$('pstat').textContent='Saving files is not available in this view. Open the page in claude.ai in a browser.';return}
+  let r;
+  if(pendingPdf&&pendingPdf.id===p.id&&pendingPdf.key===lastPrepKey){r=pendingPdf.r;pendingPdf=null}
+  else{
+    r=buildPdf(p);
+    if(r.over.length){pendingPdf={id:p.id,key:lastPrepKey,r};$('pstat').textContent=(r.over.length===2?'Both pages run':'Page '+r.over[0]+(r.over[0]===1?' (interview sheet)':' (quantification sheet)')+' runs')+' over one page, so the end is cut off. Ask Hugo to shorten it, or press Print again to save it as it is.';return}
+  }
+  $('pstat').textContent='';
+  const fn=('interview-sheet-'+(p.id||'prep')).replace(/[^a-z0-9-]+/gi,'-').toLowerCase()+'.pdf';
+  try{await caps.downloads.save({filename:fn,data:r.doc.output('blob')})}
+  catch(e){if(e&&e.code!=='declined')$('pstat').textContent='Could not save the PDF ('+(e.code||'error')+').'}
+});
+
+/* ---------- mock interview ---------- */
+const caps={sample:null,tts:null,dict:null,downloads:null};
+let msgs=[],t0=0,busy=false,listening=false,ended=false,finalText='',MP=null,lastDebrief='';
+const mlog=$('mlog'),mst=$('mstat'),ta=$('mtext');
+try{const v=localStorage.getItem('hugo-voice');if(v)$('mvoice').value=v}catch(e){}
+$('mvoice').addEventListener('change',()=>{try{localStorage.setItem('hugo-voice',$('mvoice').value)}catch(e){}});
+const firstName=()=>String((S.main&&S.main.name)||'').split(/\s+/)[0]||'the candidate';
+const addLine=(who,text)=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=(who==='s'?(MP&&MP.who||'Interviewer'):'You')+': ';p.append(b,document.createTextNode(text));mlog.append(p);mlog.scrollTop=mlog.scrollHeight};
+const mins=()=>Math.floor((Date.now()-t0)/60000);
+const setBtns=()=>{const d=caps.dict;$('mans').hidden=!d;$('mans').disabled=busy||ended||!d;$('msend').disabled=busy||ended;$('mend').disabled=busy;$('mans').textContent=listening?'Listening… (tap to pause)':'Answer';$('mans').classList.toggle('on',listening)};
+const say=async t=>{if(!caps.tts)return;try{mst.textContent=(MP.who||'The interviewer')+' is speaking. Press Answer to cut in.';await caps.tts.speak(t,{voice:$('mvoice').value,language:'en',rate:1})}catch(e){}if(mst.textContent.endsWith('cut in.'))mst.textContent=''};
+const turn=async content=>{
+  busy=true;setBtns();msgs.push({role:'user',content});mst.textContent='Thinking…';
+  try{const r=await caps.sample(msgs,{cache:false});const t=(r.text||'').trim();msgs.push({role:'assistant',content:t});addLine('s',t);mst.textContent='';busy=false;setBtns();await say(t);return true}
+  catch(e){msgs.pop();busy=false;setBtns();mst.textContent=(e&&e.code==='rate_limited')?'Rate limited. Wait a few seconds, then press Done answering again.':'Could not reach Claude ('+((e&&e.code)||'error')+'). Press Done answering to retry.';if(e&&e.code==='not_granted'){$('mstart').hidden=true}return false}
+};
+const stopMock=()=>{if(caps.tts)caps.tts.stop();if(listening&&caps.dict)caps.dict.stop().catch(()=>{});$('mock').hidden=true;msgs=[];mlog.textContent='';$('mdebrief').textContent='';$('msave').hidden=true;ta.value='';finalText='';ended=false;busy=false;setBtns()};
+$('mstart').addEventListener('click',async()=>{
+  const p=S.prep.get(S.cur);if(!caps.sample||!p||!p.mock||!p.mock.system)return;
+  stopMock();MP=p.mock;$('mock').hidden=false;t0=Date.now();
+  if($('tgo').textContent==='Start')$('tgo').click();
+  $('mock').scrollIntoView({behavior:'smooth'});
+  await turn(MP.system+'\n\n[time: 0 minutes] The call has just connected. Greet '+firstName()+' and begin.');
+});
+$('mans').addEventListener('click',()=>{const d=caps.dict;if(!d)return;if(listening){d.stop().catch(()=>{});return}if(caps.tts)caps.tts.stop();finalText=ta.value.trim();d.start().catch(e=>{if(e&&e.code==='not_granted'){caps.dict=null;setBtns();mst.textContent='Microphone declined. Type your answers instead.'}})});
+$('msend').addEventListener('click',async()=>{
+  if(busy||ended||!MP)return;if(listening){try{await caps.dict.stop()}catch(e){}}if(caps.tts)caps.tts.stop();
+  const t=ta.value.trim();if(!t){mst.textContent='Nothing to send yet.';return}
+  addLine('u',t);ta.value='';finalText='';
+  if(!await turn('[time: '+mins()+' minutes] '+t)){mlog.lastChild&&mlog.lastChild.remove();ta.value=t;finalText=t}
+});
+$('mend').addEventListener('click',async()=>{
+  if(busy||!msgs.length||!MP)return;if(listening){try{await caps.dict.stop()}catch(e){}}if(caps.tts)caps.tts.stop();
+  ended=true;busy=true;setBtns();mst.textContent='Writing the debrief…';
+  const tr=msgs.map((m,i)=>(m.role==='assistant'?(MP.who||'Interviewer')+': ':firstName()+': ')+(i===0?'(call starts)':m.content)).join('\n\n');
+  const prompt=(MP.debrief_context||'You played an interviewer in a practice interview.')+' The transcript follows; the candidate\'s lines are speech-to-text and may contain transcription errors, which you ignore. Step out of character and give, in plain text without markdown symbols: a verdict as the interviewer (hire, lean hire, lean no, or no) with one sentence of reason; the 3 strongest moments; the 3 weakest answers, each with what was missing; and any answer that ran too long or lacked numbers. Be direct and concrete. Do not use the word concede.\n\nTRANSCRIPT:\n\n'+tr;
+  try{const r=await caps.sample(prompt,{cache:false,modelTier:'complex'});lastDebrief=(r.text||'').trim();$('mdebrief').textContent=lastDebrief;mst.textContent='Debrief below.';$('msave').hidden=!lastDebrief}
+  catch(e){mst.textContent='Could not get the debrief ('+((e&&e.code)||'error')+'). Press End and debrief to retry.';ended=false}
+  busy=false;setBtns();
+});
+$('msave').addEventListener('click',async()=>{
+  const p=S.prep.get(S.cur);if(!p||!lastDebrief)return;
+  const pr=Array.isArray(p.practice)?p.practice.slice():[];pr.push({at:today(),text:lastDebrief});
+  $('msave').disabled=true;
+  try{await S.db.collection(`data/users/${S.uid}/lists/prep`).doc(S.cur).update({practice:pr});$('msave').hidden=true;mst.textContent='Saved. Hugo can read it next time you prepare.'}
+  catch(e){mst.textContent='Could not save ('+((e&&e.code)||'error')+').'}
+  $('msave').disabled=false;
+});
+
+/* ---------- boot ---------- */
+(async()=>{
+  const cl=window.claude;
+  if(!cl||!cl.use){notice('Open this page in claude.ai to see your job search.');return}
+  const [db,user]=await Promise.all([cl.use('db'),cl.use('user')]);
+  const uid=user?await user.id():null;
+  if(!db||!uid){notice('Sign in to claude.ai to see your job search. Your data is private to your account.');return}
+  S.db=db;S.uid=uid;
+  const base=`data/users/${uid}`;
+  let got=0;const timer=setTimeout(()=>{if(!S.ready)notice('Your data can\'t be reached yet. It will appear when the connection comes back.')},10000);
+  const loaded=()=>{if(++got>=3&&!S.ready){S.ready=true;clearTimeout(timer);finishLoad()}};
+  const fail=e=>{clearTimeout(timer);notice('Your data could not be loaded ('+((e&&e.code)||'error')+').')};
+  db.doc(base+'/main').onSnapshot(s=>{S.main=s.exists?s.data():null;if(!s.metadata.fromCache||s.exists){header();if(!S._m){S._m=1;loaded()}}},fail);
+  db.collection(base+'/lists/applications').onSnapshot(s=>{S.apps=new Map(s.docs.map(d=>[d.id,Object.assign({id:d.id},d.data())]));if(!s.metadata.fromCache||s.size){if(!S._a){S._a=1;loaded()}if(S.ready){renderBoard();renderPrepPicker()}}},fail);
+  db.collection(base+'/lists/prep').onSnapshot(s=>{S.prep=new Map(s.docs.map(d=>[d.id,Object.assign({id:d.id},d.data())]));if(!s.metadata.fromCache||s.size){if(!S._p){S._p=1;loaded()}if(S.ready)renderPrepPicker()}},fail);
+  db.doc(base+'/template').get().then(s=>{S.template=s.exists?s.data():null}).catch(()=>{});
+  const [sample,tts,dict,downloads]=await Promise.all(['sample','tts','dictation','downloads'].map(n=>cl.use(n).catch(()=>null)));
+  Object.assign(caps,{sample,tts,dict,downloads});
+  if(dict){dict.onPartial(({text})=>{ta.value=(finalText?finalText+' ':'')+text});dict.onFinal(({text})=>{finalText=(finalText?finalText+' ':'')+text;ta.value=finalText});dict.onState(({state})=>{listening=state==='listening';setBtns()})}
+  $('mnote').textContent=!sample?'Mock interview is not available in this view.':!tts?'The interviewer\'s lines appear as text: voice is not available here.':!dict?'Type your answers: dictation is not available here.':'Practice out loud: the interviewer speaks, you answer by voice.';
+  $('print').hidden=!downloads;
+  setBtns();if(S.ready)renderPrep&&S.prep.get(S.cur)&&renderPrep();
+})();
+const header=()=>{const n=S.main&&S.main.name;$('who').textContent=n?n+'. Hugo keeps this page up to date as you work with it in chat.':'Hugo keeps this page up to date as you work with it in chat.'};
+const finishLoad=()=>{
+  if(!S.main){notice('Hugo is not set up yet. Start a chat with Hugo and say "set up Hugo".')}else notice('');
+  renderBoard();renderPrepPicker();
+};
+}
+</script>
+</body>
+</html>
