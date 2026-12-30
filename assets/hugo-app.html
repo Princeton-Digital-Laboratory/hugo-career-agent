@@ -4,22 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hugo</title>
-<meta name="claude:search" content="A private job search workspace with two views: a job board listing every application by status, with notes and status changes, and a Prep book with a two-page interview sheet per interview, practice checkboxes, a timer, a spoken mock interview and a button that saves the sheet as a PDF. Each person sees only their own data. White page, dark ink and a deep teal accent, like a well-set bulletin.">
+<meta name="claude:search" content="A private job search workspace with two views: a job board with application pace stats, a weekly chart, status and fit filters and one searchable, sortable list with notes, status changes, posting links and a discard button, and a Prep book with a two-page interview sheet per interview, practice checkboxes, a timer, a spoken mock interview and a button that saves the sheet as a PDF. Each person sees only their own data. Styled in the PDL D013-L4 Cartouche design system: white page, dark ink, amber cartouches and an orange accent.">
 <meta name="hugo-app" content="schema=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e9eef0);--soft:light-dark(#555b63,#a8b3b8);--teal:light-dark(#0b5d63,#5cc3c9);--rule:light-dark(#d9dde1,#24343a);--panel:light-dark(#f4f7f7,#13201f);--warn:light-dark(#9a3412,#fb923c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#FFFFFF;--ink:#1A1A1A;--soft:#555555;--accent:#ED7D31;--accent-hover:#D2670F;--accent-border:#FFC000;--rule:#EEEEEE;--line:#CCCCCC;--panel:#FFF2CC;--panel-soft:#FFFAEE;--divider:#FADBC5;--warn:#C0392B;--sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",SFMono-Regular,Consolas,monospace}
+/* D013-L4 Cartouche design system (PDL house style). Light-first by design: the system depends on a near-white ground. */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--sans);font-weight:700;line-height:1.2;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-button,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
-button,select{background:var(--bg);border:1px solid var(--teal);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
-button.pri{background:var(--teal);color:var(--bg)}
+button,select,textarea{font:inherit;font-size:13px;color:var(--ink)}
+button,select{background:var(--panel);border:1px solid var(--accent-border);border-radius:6px;min-height:32px;padding:0 14px;cursor:pointer;font-weight:500}
+button:hover{background:#FFE9A8}
+button.pri{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+button.pri:hover{background:var(--accent-hover)}
 button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .muted{color:var(--soft)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -28,12 +30,13 @@ button:disabled{opacity:.45;cursor:default}
 <body>
 <style>
 header{border-bottom:1px solid var(--rule);padding:28px 0 0}
-header h1{font-size:clamp(32px,5vw,48px)}
+header h1{font-size:20px;letter-spacing:-.01em;display:inline-block;padding-bottom:8px;border-bottom:2px solid var(--accent)}
 #who{margin:6px 0 18px}
 nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{padding:10px 16px;border-radius:6px 6px 0 0;color:var(--soft);text-decoration:none;font-weight:500;border:1px solid transparent;border-bottom:0}
-nav a[aria-current=page]{color:var(--ink);border-color:var(--rule);background:var(--bg);margin-bottom:-1px}
-#notice{margin:18px 0 0;padding:14px 16px;border-left:4px solid var(--teal);background:var(--panel)}
+nav a{padding:10px 16px;color:var(--soft);text-decoration:none;font-weight:600;font-size:13px;border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent);margin-bottom:-1px}
+#notice{margin:18px 0 0;padding:12px 16px;border:1px solid var(--accent);border-left-width:4px;border-radius:8px;background:var(--panel)}
 </style>
 <header><div class="wrap">
 <h1>Your job search</h1>
@@ -43,33 +46,118 @@ nav a[aria-current=page]{color:var(--ink);border-color:var(--rule);background:va
 <div class="wrap"><p id="notice">Loading your data…</p></div>
 
 <style>
+/* Job board in the D013-L4 Cartouche style (same look as the Job Application Board): light-first, amber cartouches on white. */
 #board{padding-top:24px;padding-bottom:40px}
-.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
-.filters button[aria-pressed=true]{background:var(--teal);color:var(--bg)}
-.counts{display:flex;gap:2px;height:36px;margin:0 0 6px;border-radius:4px;overflow:hidden}
-.counts i{display:block;height:100%;background:var(--teal)}
-.counts i:nth-child(2n){opacity:.7}
-.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft);margin-bottom:22px}
-.legend b{color:var(--ink);font-weight:600}
-.lanes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
-.lane h2{font-size:22px;border-bottom:2px solid var(--teal);padding-bottom:6px;margin-bottom:10px}
-.card{border:1px solid var(--rule);border-radius:8px;padding:14px;margin-bottom:12px;background:var(--bg)}
-.card h3{font-size:19px}
-.card .role{margin:2px 0 6px;font-weight:500}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.tag{font-size:13px;padding:2px 8px;border-radius:999px;border:1px solid var(--rule);color:var(--soft)}
-.tag.v{border-color:var(--teal);color:var(--teal)}
-.card label{display:block;font-size:14px;color:var(--soft);margin-top:8px}
-.card select{width:100%}
-.card textarea{width:100%;min-height:64px;border:1px solid var(--rule);border-radius:6px;padding:8px;background:var(--bg);resize:vertical}
-.card a{color:var(--teal)}.card p:empty{display:none}.card p{margin:4px 0}
-.empty{padding:28px;border:1px dashed var(--rule);border-radius:8px;color:var(--soft)}
+.jb{--d-ink-1:#1A1A1A;--d-ink-2:#555555;--d-white:#FFFFFF;--d-amber:#ED7D31;--d-amber-tint:#FFF2CC;--d-amber-soft:#FFFAEE;--d-divider:#FADBC5;--d-line:#CCCCCC;--d-line-soft:#EEEEEE;
+  --d-red:#C0392B;--d-red-tint:#FDEDEC;--d-gold:#9A7B0A;--d-gold-bar:#D4AC0D;--d-gold-tint:#FFF8EE;--d-green:#1E8449;--d-green-tint:#EAF5EF;--d-blue:#2471A3;--d-blue-tint:#EAF1F8;
+  color-scheme:light;background:var(--d-white);color:var(--d-ink-1);font:13px/1.5 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  padding:0;display:flex;flex-direction:column;gap:16px}
+.jb button,.jb select,.jb input{font-family:inherit;color:var(--d-ink-1)}
+.jb :focus-visible{outline:2px solid var(--d-amber);outline-offset:2px}
+.jb .jb-title{font:700 20px/1.2 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;padding-bottom:8px;border-bottom:2px solid var(--d-amber);display:inline-block;margin:0}
+.jb .jb-take{margin:6px 0 0;color:var(--d-ink-2);max-width:68ch}
+.jb .jb-take b{color:var(--d-amber);font-variant-numeric:tabular-nums}
+.jb .jb-pace{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:stretch}
+@media (max-width:640px){.jb .jb-pace{grid-template-columns:minmax(0,1fr)}}
+.jb .jb-stats{display:grid;gap:8px;align-content:start}
+.jb .jb-stat{display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:var(--d-amber-tint);border:1px solid var(--d-amber);border-radius:8px}
+.jb .jb-stat-n{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.2}
+.jb .jb-lab{font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--d-ink-2)}
+.jb .jb-chart-box{min-width:0;display:flex;flex-direction:column;gap:8px;padding:12px 16px;border:1px solid var(--d-line-soft);border-radius:8px;background:var(--d-white)}
+.jb .jb-h2{font:600 15px/1.35 "IBM Plex Sans","Helvetica Neue",Arial,sans-serif;margin:0}
+.jb .jb-chart{position:relative;min-height:190px}
+.jb .jb-bar-r{fill:var(--d-amber)}.jb .jb-bar-r:hover{fill:#D2670F}.jb .jb-bar-z{fill:var(--d-line-soft)}
+.jb .jb-axis{stroke:var(--d-line);stroke-width:1}
+.jb .jb-val{font-size:11px;font-weight:600;fill:var(--d-ink-1)}.jb .jb-tick{font-size:11px;fill:var(--d-ink-2)}
+.jb .jb-tip{position:absolute;transform:translate(-50%,-100%);background:var(--d-white);border:1px solid var(--d-amber);border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(26,26,26,.12)}
+.jb .jb-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.jb .jb-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 16px;background:var(--d-white);border:1px solid var(--d-line-soft);border-radius:8px}
+.jb .jb-tile[aria-pressed=true]{background:var(--d-amber-tint);border-color:var(--d-amber)}
+.jb .jb-tile:hover{border-color:var(--d-amber)}
+.jb .jb-tile:focus-visible{outline:2px solid var(--d-amber);outline-offset:2px}
+.jb .jb-tile-n{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.1}
+.jb .jb-tile[aria-pressed=false] .jb-tile-n{color:var(--d-ink-2)}
+.jb .jb-tile .jb-lab{display:flex;align-items:center;gap:6px}
+.jb .jb-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c)}
+.jb .g-pending{--c:var(--d-gold-bar);--t:var(--d-gold-tint);--h:var(--d-gold)}
+.jb .g-applied{--c:var(--d-blue);--t:var(--d-blue-tint);--h:var(--d-blue)}
+.jb .g-progress{--c:var(--d-green);--t:var(--d-green-tint);--h:var(--d-green)}
+.jb .g-rejected{--c:var(--d-red);--t:var(--d-red-tint);--h:var(--d-red)}
+.jb .jb-tools-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.jb .jb-fits{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.jb .jb-fit{font-size:11px;font-weight:600;color:var(--d-ink-2);background:var(--d-white);border:1px solid var(--d-line-soft);border-radius:999px;padding:3px 10px;min-height:0;cursor:pointer}
+.jb .jb-fit:hover{border-color:var(--d-amber);color:var(--d-ink-1)}
+.jb .jb-fit[aria-pressed=true]{background:var(--d-amber-tint);border-color:var(--d-amber);color:var(--d-ink-1)}
+.jb .jb-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.jb #q{height:32px;min-height:0;border:1px solid var(--d-line);border-radius:6px;padding:0 10px;font-size:13px;background:var(--d-white);color:var(--d-ink-1);width:240px;max-width:100%;flex:0 1 auto}
+.jb #q:focus{outline:none;border-color:var(--d-amber)}
+.jb #bcount{font-size:11px;color:var(--d-ink-2)}
+.jb .jb-wrap{overflow-x:auto;border:1px solid var(--d-amber);border-radius:8px;background:var(--d-white)}
+.jb .list{width:100%;min-width:860px;border-collapse:collapse;font-size:13px}
+.jb .list th{text-align:left;background:var(--d-amber-soft);color:var(--d-ink-2);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:1px solid var(--d-divider);white-space:nowrap}
+.jb .list td{padding:8px 12px;border-bottom:1px solid var(--d-line-soft);vertical-align:top}
+.jb .list tbody tr:last-child td{border-bottom:0}
+.jb .list tr.r{cursor:pointer}
+.jb .list tr.r:hover td{background:rgba(26,26,26,.04)}
+.jb .list tr.faded td{opacity:.6}
+.jb .co{font-weight:600;white-space:nowrap}
+.jb .ref{display:block;font:11px/1.4 "IBM Plex Mono",SFMono-Regular,Consolas,monospace;color:var(--d-ink-2)}
+.jb .poslink{color:var(--d-ink-1);text-decoration:none;border-bottom:1px solid var(--d-amber)}
+.jb .poslink:hover{color:var(--d-amber)}
+.jb .poslink::after{content:" \2197";color:var(--d-amber);font-size:11px}
+.jb .find{font-size:11px;font-weight:600;color:var(--d-ink-2);text-decoration:none;border:1px solid var(--d-line-soft);border-radius:999px;padding:0 6px;white-space:nowrap}
+.jb .find:hover{color:var(--d-amber);border-color:var(--d-amber)}
+.jb .act{position:relative;white-space:nowrap;width:1%;padding-left:4px;padding-right:4px}
+.jb .pick{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;color:var(--d-ink-2);border:1px solid transparent;border-radius:6px;text-decoration:none}
+.jb .pick:hover{color:var(--d-amber);border-color:var(--d-amber);background:var(--d-amber-soft)}
+.jb .pick.done{color:var(--d-green);border-color:var(--d-green)}
+.jb .jb-st{min-height:30px;height:30px;padding:0 8px;font-size:12px;font-weight:600;border-radius:999px;border:1px solid transparent;background:var(--t);color:var(--h)}
+.jb .dt{white-space:nowrap;font-variant-numeric:tabular-nums}
+.jb .quiet{display:block;margin-top:4px;font-size:11px;color:var(--d-gold)}
+.jb .nt{color:var(--d-ink-2);font-size:12px;line-height:1.45;max-width:36ch}
+.jb .dis{position:relative;white-space:nowrap;width:1%;text-align:right}
+.jb .discard{font-size:11px;font-weight:600;color:var(--d-red);background:transparent;border:1px solid transparent;border-radius:6px;padding:3px 8px;min-height:0;cursor:pointer}
+.jb .discard:hover{border-color:var(--d-red);background:var(--d-red-tint)}
+.jb .discard.armed{color:var(--d-white);background:var(--d-red);border-color:var(--d-red)}
+.jb .msg{position:absolute;top:50%;transform:translateY(-50%);z-index:5;white-space:nowrap;background:var(--d-white);color:var(--d-ink-1);border:1px solid var(--d-amber);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;box-shadow:0 2px 8px rgba(26,26,26,.12)}
+.jb .act .msg{left:calc(100% - 4px)}.jb .dis .msg{right:calc(100% - 4px)}
+.jb .sort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.jb .sort::after{content:"";border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.35}
+.jb th[aria-sort=ascending] .sort::after{border-top:0;border-bottom:5px solid var(--d-amber);opacity:1}
+.jb th[aria-sort=descending] .sort::after{border-top-color:var(--d-amber);opacity:1}
+.jb th[aria-sort=ascending],.jb th[aria-sort=descending]{color:var(--d-ink-1)}
+.jb .sort:hover{color:var(--d-amber)}
+.jb .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.jb tr.d td{background:var(--d-amber-soft);padding:6px 12px 14px}
+.jb tr.d .meta{font-size:12px;color:var(--d-ink-2);margin:0 0 6px}
+.jb tr.d .meta a{color:var(--d-amber)}
+.jb tr.d textarea{width:100%;min-height:72px;border:1px solid var(--d-line);border-radius:6px;padding:8px;background:var(--d-white);color:var(--d-ink-1);font:13px/1.5 inherit;resize:vertical}
+.jb .empty{padding:24px;text-align:center;color:var(--d-ink-2);margin:0}
+@media(max-width:700px){.jb .nt,.jb th.nth{display:none}}
 </style>
 <main class="wrap" id="board" hidden>
-<div class="filters" role="group" aria-label="Show"><button type="button" data-f="play" aria-pressed="true">In play</button><button type="button" data-f="closed" aria-pressed="false">Closed</button><button type="button" data-f="all" aria-pressed="false">All</button><span id="bcount" class="muted"></span></div>
-<div class="counts" id="counts" aria-hidden="true"></div>
-<div class="legend" id="legend"></div>
-<div class="lanes" id="lanes"></div>
+<div class="jb">
+  <div><h2 class="jb-title">Job board</h2><p class="jb-take" id="jb-take"></p></div>
+  <section class="jb-pace" aria-label="Application pace">
+    <div class="jb-stats">
+      <div class="jb-stat"><span class="jb-stat-n" id="st-today">—</span><span class="jb-lab">Applied today</span></div>
+      <div class="jb-stat"><span class="jb-stat-n" id="st-avg">—</span><span class="jb-lab">Daily average, last 90 days</span></div>
+      <div class="jb-stat"><span class="jb-stat-n" id="st-90">—</span><span class="jb-lab">Applied in the last 90 days</span></div>
+    </div>
+    <div class="jb-chart-box"><h3 class="jb-h2">Applications per week, last 13 weeks</h3><div class="jb-chart" id="jb-chart"></div></div>
+  </section>
+  <div class="jb-tiles" role="group" aria-label="Show statuses">
+    <button type="button" class="jb-tile g-pending" data-g="Pending" aria-pressed="true"><span class="jb-tile-n" data-n="Pending">—</span><span class="jb-lab"><span class="jb-dot"></span>Pending</span></button>
+    <button type="button" class="jb-tile g-applied" data-g="Applied" aria-pressed="false"><span class="jb-tile-n" data-n="Applied">—</span><span class="jb-lab"><span class="jb-dot"></span>Applied</span></button>
+    <button type="button" class="jb-tile g-progress" data-g="In progress" aria-pressed="false"><span class="jb-tile-n" data-n="In progress">—</span><span class="jb-lab"><span class="jb-dot"></span>In progress</span></button>
+    <button type="button" class="jb-tile g-rejected" data-g="Rejected" aria-pressed="false"><span class="jb-tile-n" data-n="Rejected">—</span><span class="jb-lab"><span class="jb-dot"></span>Rejected</span></button>
+  </div>
+  <div class="jb-tools-row">
+    <div class="jb-fits" id="jb-fits" role="group" aria-label="Filter by fit"></div>
+    <div class="jb-tools"><input id="q" type="search" placeholder="Search company, role, notes" aria-label="Search"><span id="bcount"></span></div>
+  </div>
+  <div class="jb-wrap" id="lanes"></div>
+</div>
 </main>
 
 <style>
@@ -77,44 +165,44 @@ nav a[aria-current=page]{color:var(--ink);border-color:var(--rule);background:va
 .pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
 .pick select{max-width:100%}
 #pmeta{margin:0 0 14px}
-.bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;max-width:720px}
-.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+.bar{height:8px;background:var(--rule);border-radius:999px;overflow:hidden;max-width:720px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
-#clock{font-size:clamp(28px,4vw,40px);font-family:"Libre Caslon Text",Georgia,serif;font-variant-numeric:tabular-nums;min-width:4.2ch}
+#clock{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;min-width:4.2ch}
 #clock.over{color:var(--warn)}
 #pstat{min-height:1.5em;color:var(--warn)}
 .sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
 @media(max-width:800px){.sheet{grid-template-columns:minmax(0,1fr)}}
-.sheet section{background:var(--panel);border-radius:8px;padding:16px 18px}
+.sheet section{background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:16px}
 .sheet .wide{grid-column:1/-1}
-.sheet h2{font-size:22px;color:var(--teal);margin-bottom:8px}
-.pagehead{grid-column:1/-1;font-size:14px;color:var(--soft);border-top:1px solid var(--rule);padding-top:10px;margin-top:6px}
-.sheet label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--rule);cursor:pointer}
+.sheet h2{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:8px;display:inline-block;padding-bottom:4px;border-bottom:2px solid var(--accent)}
+.pagehead{grid-column:1/-1;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);border-top:1px solid var(--divider);padding-top:10px;margin-top:6px}
+.sheet label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--divider);cursor:pointer}
 .sheet label:first-of-type{border-top:0}
-.sheet input[type=checkbox]{appearance:none;flex:none;width:22px;height:22px;margin:2px 0 0;border:2px solid var(--teal);border-radius:5px;display:grid;place-content:center;cursor:pointer}
-.sheet input:checked{background:var(--teal)}
-.sheet input:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.sheet input[type=checkbox]{appearance:none;flex:none;width:22px;height:22px;margin:2px 0 0;border:2px solid var(--accent);border-radius:5px;display:grid;place-content:center;cursor:pointer}
+.sheet input:checked{background:var(--accent)}
+.sheet input:checked::after{content:"";width:6px;height:11px;border:solid #FFFFFF;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .sheet input:checked+span{opacity:.7}
-.ex{display:block;color:var(--soft);font-size:15px;margin-top:2px}
+.ex{display:block;color:var(--soft);font-size:13px;margin-top:2px}
 .sheet p{margin:0 0 8px}
-.nums{width:100%;border-collapse:collapse;font-size:15px}
-.nums td{border-top:1px solid var(--rule);padding:6px 8px 6px 0;vertical-align:top}
+.nums{width:100%;border-collapse:collapse;font-size:13px}
+.nums td{border-top:1px solid var(--divider);padding:6px 8px 6px 0;vertical-align:top}
 .nums td:first-child{font-weight:600;width:38%}
-.nums tr.g td{border-top:0;padding-top:12px;color:var(--teal);font-weight:600}
-#mock{margin-top:22px;background:var(--panel);border-radius:8px;padding:16px 18px}
-#mock h2{font-size:22px;color:var(--teal)}
+.nums tr.g td{border-top:0;padding-top:12px;color:var(--accent);font-weight:600}
+#mock{margin-top:22px;background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:16px}
+#mock h2{font-size:15px;font-weight:600;color:var(--ink);display:inline-block;padding-bottom:4px;border-bottom:2px solid var(--accent)}
 #mlog{max-height:340px;overflow:auto;margin:8px 0 10px}
-#mlog p{margin:0;padding:8px 0;border-top:1px solid var(--rule);white-space:pre-wrap}
+#mlog p{margin:0;padding:8px 0;border-top:1px solid var(--divider);white-space:pre-wrap}
 #mlog p:first-child{border-top:0}
-#mlog b{color:var(--teal)}
-#mtext{width:100%;min-height:84px;border:1px solid var(--rule);border-radius:6px;padding:10px;background:var(--bg)}
+#mlog b{color:var(--accent)}
+#mtext{width:100%;min-height:84px;border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--bg)}
 #mstat{color:var(--soft);min-height:1.5em}
 #mdebrief{white-space:pre-wrap;margin-top:12px}
 #mdebrief:empty{display:none}
-button.on{background:var(--teal);color:var(--bg)}
+button.on{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
 details{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
 summary{cursor:pointer;font-weight:600}
-.deb{white-space:pre-wrap;margin:10px 0 0;padding:12px;background:var(--panel);border-radius:8px}
+.deb{white-space:pre-wrap;margin:10px 0 0;padding:12px;background:var(--panel-soft);border:1px solid var(--divider);border-radius:8px}
 </style>
 <main class="wrap" id="prep" hidden>
 <div class="pick"><label for="pos">Interview</label><select id="pos"></select></div>
@@ -166,34 +254,96 @@ const route=()=>{
 addEventListener('hashchange',route);route();
 
 /* ---------- board ---------- */
-document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{
-  S.filter=b.dataset.f;document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBoard();
-}));
-const appsShown=()=>[...S.apps.values()].filter(a=>S.filter==='all'||(S.filter==='closed'?CLOSED.has(a.status):!CLOSED.has(a.status)));
+const GROUP={assessed:'Pending',applied:'Applied',interview:'In progress',offer:'In progress',rejected:'Rejected',withdrawn:'Rejected',closed:'Rejected'};
+const GCLASS={'Pending':'g-pending','Applied':'g-applied','In progress':'g-progress','Rejected':'g-rejected'};
+const chatUrl=()=>{const u=S.main&&S.main.chat_url;return typeof u==='string'&&/^https:\/\/claude\.ai\//.test(u)?u:'https://claude.ai/new'};
+const ICON='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+S.open=null;S.q='';S.groups=new Set(['Pending']);S.fits=new Set();S.sort={key:'upd',dir:'desc'};
+const groupOf=a=>GROUP[a.status]||'Pending';
+const VERDICT={'apply':'Apply','apply with care':'Apply with care',"don't apply":"Don't apply"};
+const fitOf=a=>{const v=a.assessment&&a.assessment.verdict?String(a.assessment.verdict).toLowerCase():'';for(const k of ["don't apply",'apply with care','apply'])if(v.startsWith(k))return VERDICT[k];const m=/Fit:\s*([A-Za-z]+)/.exec(a.notes||'');return m?m[1]:'Not rated'};
+const FIT_ORDER=['Strong','Good','Moderate','Stretch','Weak','Apply','Apply with care',"Don't apply"];
+const renderFits=all=>{const box=$('jb-fits'),seen=[...new Set(all.map(fitOf))].sort((x,y)=>(x==='Not rated')-(y==='Not rated')||((FIT_ORDER.indexOf(x)+1||99)-(FIT_ORDER.indexOf(y)+1||99))||x.localeCompare(y));if(box.dataset.k===seen.join('|'))return;box.dataset.k=seen.join('|');[...S.fits].forEach(f=>{if(!seen.includes(f))S.fits.delete(f)});box.innerHTML='<span class="jb-lab">Fit</span>'+seen.map(f=>`<button type="button" class="jb-fit" data-fit="${esc(f)}" aria-pressed="${S.fits.has(f)}">${esc(f)}</button>`).join('');box.querySelectorAll('.jb-fit').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.fit;S.fits.has(f)?S.fits.delete(f):S.fits.add(f);b.setAttribute('aria-pressed',S.fits.has(f));renderBoard()}))};
+const upd=a=>String(a.updated_at||a.added||'');
+const appliedAt=a=>{const h=(Array.isArray(a.history)?a.history:[]).find(x=>x&&x.status==='applied');return h&&h.at?String(h.at):''};
+const dayMs=864e5,utc=s=>Date.parse(s+'T00:00:00Z');
+const fmtD=s=>{const d=new Date(utc(s));return isNaN(d)?s:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})};
+document.querySelectorAll('.jb-tile').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g;S.groups.has(g)?S.groups.delete(g):S.groups.add(g);b.setAttribute('aria-pressed',S.groups.has(g));renderBoard()}));
+$('q').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();renderBoard()});
+const appsShown=()=>[...S.apps.values()].filter(a=>S.groups.has(groupOf(a))&&(!S.fits.size||S.fits.has(fitOf(a)))&&(!S.q||[a.company,a.role,a.notes,a.ref].join(' ').toLowerCase().includes(S.q)));
+const sortRows=rows=>{const {key,dir}=S.sort,sg=dir==='asc'?1:-1;return rows.sort((x,y)=>{const a=key==='notes'?String(x.notes||''):upd(x),b=key==='notes'?String(y.notes||''):upd(y);if(!a!==!b)return a?-1:1;return sg*a.localeCompare(b,undefined,{sensitivity:'base',numeric:true})||upd(y).localeCompare(upd(x))})};
+const renderStats=all=>{
+  const t=today(),t0=utc(t);
+  const dated=all.map(appliedAt).filter(Boolean);
+  const last90=dated.filter(d=>{const n=(t0-utc(d))/dayMs;return n>=0&&n<90}).length;
+  $('st-today').textContent=dated.filter(d=>d===t).length;$('st-90').textContent=last90;$('st-avg').textContent=(Math.round(last90/90*100)/100).toString();
+  const dow=(new Date(t0).getUTCDay()+6)%7,mon=t0-dow*dayMs,first=mon-12*7*dayMs;
+  const weeks=Array.from({length:13},(_,i)=>({s:new Date(first+i*7*dayMs).toISOString().slice(0,10),n:0}));
+  dated.forEach(d=>{const i=Math.floor((utc(d)-first)/(7*dayMs));if(i>=0&&i<13)weeks[i].n++});
+  const box=$('jb-chart'),W=Math.max(280,box.clientWidth||600),H=190,ml=8,mr=8,mt=20,mb=26,iw=W-ml-mr,bw=iw/13,pad=bw*.25,ymax=Math.max(1,...weeks.map(w=>w.n)),y=n=>H-mb-(H-mb-mt)*n/ymax;
+  const short=s=>new Date(utc(s)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}),step=W<480?3:2;
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Bar chart of applications submitted per week over the last 13 weeks"><line class="jb-axis" x1="${ml}" x2="${W-mr}" y1="${H-mb}" y2="${H-mb}"/>${weeks.map((w,i)=>{const x=ml+i*bw+pad/2,bwi=bw-pad,cx=x+bwi/2;return (w.n?`<rect class="jb-bar-r" data-i="${i}" x="${x}" width="${bwi}" y="${y(w.n)}" height="${H-mb-y(w.n)}"/><text class="jb-val" x="${cx}" y="${y(w.n)-5}" text-anchor="middle">${w.n}</text>`:`<rect class="jb-bar-z" data-i="${i}" x="${x}" width="${bwi}" y="${H-mb-2}" height="2"/>`)+((12-i)%step===0?`<text class="jb-tick" x="${cx}" y="${H-8}" text-anchor="middle">${short(w.s)}</text>`:'')}).join('')}</svg><div class="jb-tip" hidden></div>`;
+  const tip=box.querySelector('.jb-tip');
+  box.querySelectorAll('rect[data-i]').forEach(r=>{r.addEventListener('mouseenter',()=>{const w=weeks[+r.dataset.i],sc=box.clientWidth/W,cx=(+r.getAttribute('x')+(+r.getAttribute('width'))/2)*sc;tip.hidden=false;tip.textContent=`Week of ${short(w.s)} to ${short(new Date(utc(w.s)+6*dayMs).toISOString().slice(0,10))}: ${w.n} application${w.n===1?'':'s'}`;tip.style.left=Math.min(Math.max(cx,90),box.clientWidth-90)+'px';tip.style.top=(y(w.n)*sc-8)+'px'});r.addEventListener('mouseleave',()=>{tip.hidden=true})});
+  const live=all.filter(a=>['Applied','In progress'].includes(groupOf(a)));
+  const quiet=live.filter(a=>upd(a)&&(t0-utc(upd(a)))/dayMs>=21).length,prog=live.filter(a=>groupOf(a)==='In progress').length;
+  $('jb-take').innerHTML=`<b>${live.length}</b> applications are live, <b>${prog}</b> of them in progress. <b>${quiet}</b> live applications have had no update in three weeks or more.`;
+};
 const renderBoard=()=>{
-  const all=[...S.apps.values()],shown=appsShown();
-  $('bcount').textContent=all.length?shown.length+' of '+all.length+' applications':'';
-  const byS=STATUSES.map(([k,l])=>[k,l,all.filter(a=>a.status===k).length]).filter(x=>x[2]);
-  $('counts').innerHTML=byS.map(([k,l,n])=>`<i style="flex:${n}" title="${esc(l)}: ${n}"></i>`).join('');
-  $('legend').innerHTML=byS.map(([k,l,n])=>`<span>${esc(l)} <b>${n}</b></span>`).join('');
-  const lanes=$('lanes');
-  if(!all.length){lanes.innerHTML='<p class="empty">No applications yet. Paste a job description into a chat with Hugo and it will appear here.</p>';return}
-  if(!shown.length){lanes.innerHTML='<p class="empty">Nothing here with this filter.</p>';return}
-  const focused=document.activeElement&&document.activeElement.closest('.card')?document.activeElement.id:null;
-  if(focused)return; /* never rebuild under a field being edited */
-  lanes.innerHTML=STATUSES.filter(([k])=>shown.some(a=>a.status===k)).map(([k,l])=>`<section class="lane"><h2>${esc(l)}</h2>${shown.filter(a=>a.status===k).sort((a,b)=>String(b.updated_at||b.added||'').localeCompare(String(a.updated_at||a.added||''))).map(card).join('')}</section>`).join('');
-  lanes.querySelectorAll('select[data-id]').forEach(s=>s.addEventListener('change',()=>setStatus(s.dataset.id,s.value,s)));
-  lanes.querySelectorAll('textarea[data-id]').forEach(t=>t.addEventListener('change',()=>saveNotes(t.dataset.id,t.value,t)));
+  const all=[...S.apps.values()];
+  renderStats(all);renderFits(all);
+  document.querySelectorAll('[data-n]').forEach(el=>{el.textContent=all.filter(a=>groupOf(a)===el.dataset.n).length});
+  const shown=sortRows(appsShown());
+  $('bcount').textContent=all.length?shown.length+' of '+all.length:'';
+  const box=$('lanes');
+  if(!all.length){box.innerHTML='<p class="empty">No applications yet. Paste a job description into a chat with Hugo and it will appear here.</p>';return}
+  if(!S.groups.size){box.innerHTML='<p class="empty">Select a status above to see its roles.</p>';return}
+  if(!shown.length){box.innerHTML='<p class="empty">No roles match this filter.</p>';return}
+  const ae=document.activeElement;if(ae&&box.contains(ae)&&/SELECT|TEXTAREA/.test(ae.tagName))return; /* never rebuild under a field being edited */
+  const sa=k=>S.sort.key===k?(S.sort.dir==='asc'?'ascending':'descending'):'none';
+  box.innerHTML=`<table class="list"><thead><tr><th>Employer</th><th>Position</th><th><span class="sr">Discussion</span></th><th>Status</th><th aria-sort="${sa('upd')}"><button type="button" class="sort" data-k="upd">Last update</button></th><th class="nth" aria-sort="${sa('notes')}"><button type="button" class="sort" data-k="notes">Note</button></th><th><span class="sr">Discard</span></th></tr></thead><tbody>${shown.map(row).join('')}</tbody></table>`;
+  box.querySelectorAll('.sort').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.k;S.sort=S.sort.key===k?{key:k,dir:S.sort.dir==='asc'?'desc':'asc'}:{key:k,dir:k==='upd'?'desc':'asc'};renderBoard()}));
+  box.querySelectorAll('select[data-id]').forEach(s=>{s.addEventListener('click',e=>e.stopPropagation());s.addEventListener('change',()=>setStatus(s.dataset.id,s.value,s))});
+  box.querySelectorAll('textarea[data-id]').forEach(t=>t.addEventListener('change',()=>saveNotes(t.dataset.id,t.value,t)));
+  box.querySelectorAll('a.pick').forEach(a=>a.addEventListener('click',e=>{e.stopPropagation();pickUp(a)}));
+  box.querySelectorAll('button.discard').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();discard(b)}));
+  box.querySelectorAll('tr.r').forEach(r=>r.addEventListener('click',e=>{if(e.target.closest('a,select,button'))return;S.open=S.open===r.dataset.r?null:r.dataset.r;renderBoard()}));
 };
-const card=a=>{
-  const v=a.assessment&&a.assessment.verdict?String(a.assessment.verdict).split(/[.:,]/)[0]:'';
-  const id=esc(a.id);
-  return `<article class="card"><h3>${esc(a.company)}</h3><p class="role">${esc(a.role)}</p>
-<div class="tags">${a.added?`<span class="tag">Added ${esc(a.added)}</span>`:''}${v?`<span class="tag v">${esc(v)}</span>`:''}${a.imported?'<span class="tag">Imported</span>':''}${a.location?`<span class="tag">${esc(a.location)}</span>`:''}</div>
-<p>${[a.url&&/^https:\/\//.test(a.url)?`<a href="${esc(a.url)}">Job posting</a>`:'',S.prep.has(a.id)&&!CLOSED.has(a.status)?`<a href="#prep" data-go="${id}">Open in Prep book</a>`:''].filter(Boolean).join(' · ')}</p>
-<label for="st-${id}">Status</label><select id="st-${id}" data-id="${id}">${STATUSES.map(([k,l])=>`<option value="${k}"${k===a.status?' selected':''}>${esc(l)}</option>`).join('')}</select>
-<label for="nt-${id}">Notes</label><textarea id="nt-${id}" data-id="${id}">${esc(a.notes||'')}</textarea></article>`;
+const row=a=>{
+  const id=esc(a.id),open=S.open===a.id,g=groupOf(a),t0=utc(today());
+  const url=a.url&&/^https:\/\//.test(a.url)?a.url:'';
+  const ref=a.ref?`<span class="ref">Ref ${esc(a.ref)}</span>`:'';
+  const q=[a.company,a.role,a.ref&&!/^(LinkedIn|Greenhouse|Built In) /.test(a.ref)?a.ref:'','job'].filter(Boolean).join(' ');
+  const pos=url?`<a class="poslink" href="${esc(url)}" target="_blank" rel="noopener" title="Open the posting in your browser">${esc(a.role)}</a>`:`${esc(a.role)} <a class="find" href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener" title="No saved link: search the web for this posting">Search</a>`;
+  const quiet=['Applied','In progress'].includes(g)&&upd(a)&&(t0-utc(upd(a)))/dayMs>=21?'<span class="quiet">No news in 3+ weeks</span>':'';
+  const links=[S.prep.has(a.id)&&!CLOSED.has(a.status)?`<a href="#prep" data-go="${id}">Open in Prep book</a>`:''].filter(Boolean).join(' · ');
+  const meta=[a.added?'Added '+esc(a.added):'',appliedAt(a)?'Applied '+esc(appliedAt(a)):'',a.location?esc(a.location):'',a.assessment_doc?'Assessment: '+esc(a.assessment_doc):'',a.imported?'Imported':''].filter(Boolean).join(' · ');
+  return `<tr class="r${g==='Rejected'?' faded':''}" data-r="${id}" aria-expanded="${open}"><td class="co">${esc(a.company)}</td><td>${pos}${ref}</td>
+<td class="act"><a class="pick" href="${esc(chatUrl())}" target="_blank" rel="noopener" data-id="${id}" title="Open a new chat and copy a prompt to pick up this application with Hugo" aria-label="Open a new chat and copy a prompt to pick up ${esc(a.company)}, ${esc(a.role)} with Hugo">${ICON}</a></td>
+<td><select class="jb-st ${GCLASS[g]}" id="st-${id}" data-id="${id}" aria-label="Status">${STATUSES.map(([k,l])=>`<option value="${k}"${k===a.status?' selected':''}>${esc(l)}</option>`).join('')}</select></td>
+<td class="dt">${esc(fmtD(upd(a)))}${quiet}</td><td class="nt">${esc(a.notes||'')}</td>
+<td class="dis">${g!=='Rejected'?`<button type="button" class="discard" data-id="${id}" aria-label="Discard ${esc(a.company)}, ${esc(a.role)}: mark it withdrawn">Discard</button>`:''}</td></tr>${open?`<tr class="d"><td colspan="7"><p class="meta">${[meta,links].filter(Boolean).join(' · ')}</p><textarea id="nt-${id}" data-id="${id}" aria-label="Notes">${esc(a.notes||'')}</textarea></td></tr>`:''}`;
 };
+const flash=(cell,txt)=>{let m=cell.querySelector('.msg');if(!m){m=document.createElement('span');m.className='msg';m.setAttribute('role','status');cell.appendChild(m)}m.textContent=txt;m.hidden=false;clearTimeout(m._t);m._t=setTimeout(()=>{m.hidden=true},6000)};
+const pickUp=el=>{
+  const a=S.apps.get(el.dataset.id);if(!a)return;
+  const parts=[`Hugo, let's pick up my application to ${a.company}, ${a.role}${a.ref?' (ref '+a.ref+')':''}.`,`Job board status: ${LABEL[a.status]||a.status}, last update ${upd(a)}.`];
+  if(a.notes)parts.push('Note: '+a.notes);
+  if(a.assessment_doc)parts.push(`Its fit assessment is in ${a.assessment_doc}.`);
+  const text=parts.join(' '),cell=el.parentElement;
+  const ok=()=>{el.classList.add('done');setTimeout(()=>el.classList.remove('done'),2500);flash(cell,'Prompt copied. Paste it in the chat that just opened.')};
+  try{navigator.clipboard.writeText(text).then(ok,()=>flash(cell,'Copy blocked. Prompt: '+text.slice(0,80)+'…'))}catch(e){flash(cell,'Copy blocked by the browser.')}
+};
+const discard=b=>{
+  if(!b._armed){b.textContent='Confirm';b.classList.add('armed');b._armed=setTimeout(()=>{b._armed=null;b.textContent='Discard';b.classList.remove('armed')},4000);return}
+  clearTimeout(b._armed);b._armed=null;
+  const id=b.dataset.id,a=S.apps.get(id);if(!a)return;
+  b.disabled=true;b.textContent='Saving…';
+  const hist=Array.isArray(a.history)?a.history.slice():[];hist.push({at:today(),status:'withdrawn'});
+  const notes=/^Withdrawn by me/.test(a.notes||'')?a.notes:('Withdrawn by me. '+(a.notes||'')).trim();
+  appRef(id).update({status:'withdrawn',history:hist,notes,updated_at:today()}).catch(e=>{b.disabled=false;b.textContent='Discard';b.classList.remove('armed');flash(b.parentElement,'Could not save ('+((e&&e.code)||'error')+').')});
+};
+addEventListener('resize',()=>{if(S.ready&&!$('board').hidden)renderStats([...S.apps.values()])});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){S.cur=g.dataset.go;renderPrepPicker()}});
 const appRef=id=>S.db.collection(`data/users/${S.uid}/lists/applications`).doc(id);
 const setStatus=async(id,st,el)=>{
@@ -278,7 +428,7 @@ const buildPdf=p=>{
   const doc=new jsPDF({unit:'pt',format:size});
   const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=36,CW=W-2*M;
   const over=[];let y=M,page=1,clipped=false;
-  const TEAL=[11,93,99],INK=[20,22,26],SOFT=[85,91,99];
+  const TEAL=[237,125,49],INK=[26,26,26],SOFT=[85,85,85];
   const fits=h=>{if(y+h>H-M){if(!clipped){over.push(page);clipped=true}return false}return true};
   const text=(s,{size=8.5,bold=false,color=INK,indent=0,gap=2}={})=>{
     doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...color);

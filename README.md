@@ -1,7 +1,7 @@
 # Hugo: Career Agent
 
 **Plugin identifier:** `hugo-career-agent`
-**Version:** 0.1.0
+**Version:** 0.2.0
 **Licence:** MIT. Copyright (c) 2026 Princeton Digital Laboratory, which distributes it.
 **Access:** restricted. This repository and its marketplace are private while Hugo is in its first iteration; only people added to the repository can install it.
 
@@ -24,9 +24,12 @@ agent. The name itself is provisional.
 | `interview-prep` | A Prep book section per interview: a two-page interview and quantification sheet, a mock interviewer, and debriefs |
 | `voice-profile` | A profile of how you write, from your samples and your edits |
 
-**The Hugo app** is one claude.ai page with two views: the **job board** (every
-application and its status) and the **Prep book** (one section per interview,
-with practice checkboxes, a timer, a spoken mock interview and a two-page PDF).
+**The Hugo app** is one claude.ai page with two views: the **job board** (your
+application pace and weekly trend, status and fit filters, and every
+application in one sortable list with posting links, status changes and notes)
+and the **Prep book** (one section per interview, with practice checkboxes, a
+timer, a spoken mock interview and a two-page PDF). It is styled in the
+Princeton Digital Laboratory's D013-L4 Cartouche design system.
 
 **Designed and not shipped:** a **training program** to help you reach the
 professional goals you aspire to (iteration 2 or later), and a final name.

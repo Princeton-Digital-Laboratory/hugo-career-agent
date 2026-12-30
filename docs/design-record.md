@@ -101,6 +101,8 @@ Agent-level out of scope: job discovery and alerts (the user brings the job desc
 
 **4.10 claude.ai only.** Rejected: a Claude Code fallback. Why: the target user is a consumer on claude.ai.
 
+**4.12 The app page wears the PDL D013-L4 Cartouche design system (0.2.0).** Light-first, IBM Plex, amber cartouches with an orange accent, replacing the original white-and-teal look. The job board follows the layout proven on the founder's own board: application pace (applied today, daily average and total over 90 days, applications per week over 13 weeks, counted from each application's first move to `applied`), status tiles that filter (Pending = assessed; Applied; In progress = interview and offer; Rejected = rejected, withdrawn and closed; Pending alone selected by default), fit filters built from the verdicts present, one sortable list (last update, note) with the posting link on the title or a web search when no link is saved, a chat button that opens a new chat (or `chat_url`) and copies a pick-up prompt for Hugo, and a two-click Discard that marks the application withdrawn. Why: a house style shared across PDL agents, and a board the founder already used daily. Kind: practice, overridable per user only by editing their own page.
+
 **Iteration scope.** Iteration 1 ships all five skills and the app. Deferred to iteration 2 or later: the **training program** toward the user's professional goals (its own skill and a third view in the app; the gaps recorded in assessments and debriefs are its first input); MD export of the store as a skill of its own (iteration 1 does it on request inside any skill); a final name.
 
 **Costs.** *Package grows with the page* (4.3): held off by keeping the page dependency-free except jsPDF. *Store schema drift*: the page and the skills share `data-store.md`; a schema change is a version bump of both. *Personal rules accumulate*: proposed rules need the user's yes, so noise stays out. *Fact base sprawl*: facts carry a source and date, and `fit-assessment` reuses before it asks.
@@ -129,3 +131,4 @@ Agent-level out of scope: job discovery and alerts (the user brings the job desc
 | Date | Version | Change | Framework version | Triggered by |
 |---|---|---|---|---|
 | 2026-12-17 | 0.1.0 | Record created | MPF (Lambert 2026), not versioned | change request |
+| 2026-12-30 | 0.2.0 | App page restyled in the D013-L4 Cartouche design system; job board rebuilt as pace stats, status and fit filters and one sortable list (decision 4.12); optional `chat_url` added to the profile | MPF (Lambert 2026), not versioned | change request |

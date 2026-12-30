@@ -1,7 +1,7 @@
 {
   "name": "hugo-career-agent",
-  "version": "0.1.0",
-  "description": "Hugo: a career advisor for one person. This first iteration covers job applications: paste a job description and Hugo assesses the fit, asks what your resume leaves out, builds a tailored resume in your own layout and a cover letter in your own voice, and prepares you for each interview with a two-page sheet and a spoken mock interview. Your data stays private to you.",
+  "version": "0.2.0",
+  "description": "Hugo: a career advisor for one person. This first iteration covers job applications: paste a job description and Hugo assesses the fit, asks what your resume leaves out, builds a tailored resume in your own layout and a cover letter in your own voice, and prepares you for each interview with a two-page sheet and a spoken mock interview. A private job board tracks every application. Your data stays private to you.",
   "author": { "name": "Princeton Digital Laboratory" },
   "license": "MIT",
   "keywords": ["career", "job search", "resume", "cover letter", "fit assessment", "interview preparation", "mock interview", "voice profile"]

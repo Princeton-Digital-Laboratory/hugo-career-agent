@@ -10,7 +10,8 @@
     {
       "name": "hugo-career-agent",
       "source": "./",
-      "description": "Hugo: a career advisor for one person. Iteration 1 covers job applications: fit assessment, gap questions, a tailored resume in your own layout, a cover letter in your own voice, and interview preparation with a two-page sheet and a spoken mock interview. Private to each user.",
+      "version": "0.2.0",
+      "description": "Hugo: a career advisor for one person. Iteration 1 covers job applications: fit assessment, gap questions, a tailored resume in your own layout, a cover letter in your own voice, and interview preparation with a two-page sheet and a spoken mock interview, plus a job board that tracks every application. Private to each user.",
       "license": "MIT",
       "category": "productivity"
     }

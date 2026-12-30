@@ -54,6 +54,7 @@ The private collection `~` is `data/users/<uid>`; its docs are `main`, `template
 | `languages` | string[] | |
 | `onboarded_at` | ISO date | Set when onboarding finishes |
 | `explainer_seen` | boolean | |
+| `chat_url` | string | Optional. Where the job board's chat button opens a new chat: a `https://claude.ai/…` link, such as the user's own project. Absent: `https://claude.ai/new` |
 
 ### Resume template — `~/template`
 
