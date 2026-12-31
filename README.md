@@ -3,7 +3,7 @@
 **Plugin identifier:** `hugo-career-agent`
 **Version:** 0.2.0
 **Licence:** MIT. Copyright (c) 2026 Princeton Digital Laboratory, which distributes it.
-**Access:** restricted. This repository and its marketplace are private while Hugo is in its first iteration; only people added to the repository can install it.
+**Access:** public. Anyone can read this repository and install Hugo from it. Hugo has his own marketplace, separate from the shared PDL one, because he is not related to the other PDL agents.
 
 Hugo is a career advisor for one person. This first iteration covers the job
 application side: you paste a job description, and Hugo assesses the fit, asks
@@ -77,15 +77,16 @@ Hugo runs on **claude.ai** (chat). It needs the Artifact tool with its database,
 and uses Claude's voice and dictation for the mock interview where your account
 has them.
 
-For yourself, if you have been given access to this repository: on the Plugins
-page, select Add marketplace and enter
+For yourself: on the Plugins page, select Add marketplace and enter
 `Princeton-Digital-Laboratory/hugo-career-agent`, then install
 `hugo-career-agent`.
 
-For a Team or Enterprise organisation: an Owner opens Organization settings >
-Plugins & skills, selects Add > Sync from GitHub, and enters
-`Princeton-Digital-Laboratory/hugo-career-agent`. Each member still gets their
-own private Hugo app.
+For a Team or Enterprise organisation: each member can install Hugo as above, or
+an Owner can publish him to everyone by uploading this repository as a ZIP in
+Organization settings > Plugins & skills. Sync from GitHub does not work with
+this repository, because Claude only syncs organisation marketplaces from
+private or internal repositories. Each member still gets their own private Hugo
+app.
 
 Then start a chat and say **"set up Hugo"**.
 
